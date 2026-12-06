@@ -27,5 +27,5 @@ public:
     static int getLiveCount();
 
 private:
-    static int totalRecords_;  // счётчик всех созданных записей
+    static int totalRecords_;  
 };

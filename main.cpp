@@ -3,35 +3,40 @@
 #include "Record.h"
 #include "Task.h"
 #include "Note.h"
+#include "Organizer.h"
 
 int main() {
-    // 1. Создаём объекты на стеке (используем разные конструкторы)
-    Task task1("Сдать отчёт", "Загрузить PDF на сайт");       // Конструктор 2
-    Task task2("Купить продукты");                             // Конструктор 1
-    Note note1("Идея для курсовой", "Сделать менеджер задач"); // Конструктор 2
-    Note note2("Пароль от Wi-Fi");                             // Конструктор 1
+    std::cout << "=== ЗАПУСК МЕНЕДЖЕРА ЗАДАЧ ===\n\n";
 
-    // Отметим первую задачу как выполненную
-    task1.setCompleted(true);
+    Organizer organizer;
 
-    // 2. Демонстрация статического счётчика
-    std::cout << "=== Статистика ===\n";
-    std::cout << "Всего записей создано: " << Record::getLiveCount() << "\n\n";
+    Task task1("Сдать курсовую", "Доделать ООП часть и проверить код");
+    Task task2("Купить продукты");
+    Note note1("Идеи для проекта", "1. Менеджер задач\n2. Использовать Qt\n3. Сдать вовремя");
+    Note note2("Пароль от Wi-Fi", "SuperSecret123");
 
-    // 3. ПОЛИМОРФИЗМ: собираем разные объекты в один вектор указателей на базовый тип
-    std::vector<Record*> records;
-    records.push_back(&task1);
-    records.push_back(&task2);
-    records.push_back(&note1);
-    records.push_back(&note2);
+    organizer.addRecord(&task1);
+    organizer.addRecord(&task2);
+    organizer.addRecord(&note1);
+    organizer.addRecord(&note2);
 
-    // 4. Полиморфный обход
-    std::cout << "=== Список записей ===\n";
-    for (Record* rec : records) {
-        // Вызываем виртуальные методы. 
-        // Программа САМА понимает, какой объект лежит по указателю!
-        std::cout << "[" << rec->getType() << "] " << rec->display() << "\n";
-    }
+    std::cout << "--- Пользователь отмечает первую задачу как выполненную ---\n";
+    organizer.toggleTaskCompleted(0);
 
+    std::cout << "--- Пользователь удаляет заметку с паролем ---\n";
+    organizer.removeRecord(3);
+    
+    std::cout << "\n=== ТЕКУЩИЙ СПИСОК ЗАПИСЕЙ ===\n";
+    organizer.displayAll();
+
+    // Демонстрация статических элементов
+    std::cout << "\n=== СТАТИСТИКА ===\n";
+    std::cout << "Всего записей создано за время работы программы: " 
+              << Record::getLiveCount() << "\n";
+    std::cout << "Записей сейчас в списке: " 
+              << organizer.getRecordCount() << "\n";
+
+    std::cout << "\n=== ЗАВЕРШЕНИЕ РАБОТЫ ===\n";
+    
     return 0;
 }

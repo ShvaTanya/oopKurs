@@ -24,7 +24,6 @@ const std::string& Record::getText() const {
     return text_;
 }
 
-// Статический метод
 int Record::getLiveCount() {
     return totalRecords_;
 }

@@ -9,6 +9,7 @@ public:
     // Перегрузка конструкторов (3 варианта) типа название заметки, либо +описание, либо галочка
     Task(const std::string& title);
     Task(const std::string& title, const std::string& text);
+    Task(const std::string& title, const std::string& text = "");//параметр по умолчанию, чтобы можно было не писать текст после заголовка
     Task(const std::string& title, const std::string& text, bool completed);
 
     // Методы для работы с галочкой

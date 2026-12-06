@@ -23,6 +23,8 @@ find_package(Qt6 REQUIRED COMPONENTS Widgets)
 qt_add_executable(oopKurs
         ui_main.cpp
         MainWindow.cpp
+        RecordFile.cpp
+        RecordFile.h
 )
 set_target_properties(oopKurs PROPERTIES WIN32_EXECUTABLE ON)
 target_link_libraries(oopKurs PRIVATE organizer_core Qt6::Widgets)

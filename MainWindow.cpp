@@ -1,7 +1,10 @@
 #include "MainWindow.h"
 #include "Note.h"
 #include "Task.h"
+#include "RecordFile.h"
 
+#include <QDir>
+#include <QStandardPaths>
 #include <QCheckBox>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -14,6 +17,7 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 #include <QWidget>
+
 
 MainWindow::MainWindow() {
     setWindowTitle(tr("Менеджер задач и заметок"));
@@ -136,6 +140,7 @@ void MainWindow::addRecord(bool isTask) {
 
     organizer_.addRecord(ownedRecords_.back().get());
     refreshList(organizer_.getRecordCount() - 1);
+    saveRecords();
 }
 
 void MainWindow::editRecord() {
@@ -152,6 +157,7 @@ void MainWindow::editRecord() {
     if (recordDialog(tr("Изменить запись"), title, text)) {
         record->setContent(title.toStdString(), text.toStdString());
         refreshList(row);
+        saveRecords();
     }
 }
 
@@ -173,6 +179,7 @@ void MainWindow::removeRecord() {
     organizer_.removeRecord(row);
     ownedRecords_.erase(ownedRecords_.begin() + row);
     refreshList(row);
+    saveRecords();
 }
 
 void MainWindow::toggleCompleted() {
@@ -184,6 +191,7 @@ void MainWindow::toggleCompleted() {
 
     organizer_.toggleTaskCompleted(row);
     refreshList(row);
+    saveRecords();
 }
 
 void MainWindow::refreshList(int row) {
@@ -222,5 +230,25 @@ void MainWindow::showRecord(int row) {
         completed_->show();
     } else {
         completed_->hide();
+    }
+}
+
+void MainWindow::saveRecords() {
+    QString folder = QStandardPaths::writableLocation(
+        QStandardPaths::AppLocalDataLocation
+    );
+
+    if (folder.isEmpty() || !QDir().mkpath(folder)) {
+        QMessageBox::warning(
+            this, tr("Ошибка сохранения"), tr("Не удалось создать папку для записей.")
+        );
+        return;
+    }
+
+    QString path = QDir(folder).filePath(QStringLiteral("records-preview.json"));
+    QString error;
+
+    if (!writeRecords(path, organizer_, error)) {
+        QMessageBox::warning(this, tr("Ошибка сохранения"), error);
     }
 }

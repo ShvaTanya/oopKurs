@@ -37,4 +37,6 @@ private:
     bool recordDialog(const QString& caption, QString& title, QString& text);
     void refreshList(int row);
     void showRecord(int row);
+
+    void saveRecords();
 };

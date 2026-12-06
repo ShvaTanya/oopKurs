@@ -3,12 +3,15 @@
 #include <memory>
 #include <vector>
 #include <QMainWindow>
+#include <QString>
 #include "Organizer.h"
 
 using namespace std;
 
+class QCheckBox;
 class QListWidget;
 class QPlainTextEdit;
+class QPushButton;
 
 class MainWindow : public QMainWindow {
 public:
@@ -20,10 +23,18 @@ private:
 
     QListWidget* list_;
     QPlainTextEdit* textViewer_;
+    QCheckBox* completed_;
+    QPushButton* editButton_;
+    QPushButton* removeButton_;
 
     void addTask();
     void addNote();
     void addRecord(bool isTask);
-    void refreshList();
-    void showText(int row);
+    void editRecord();
+    void removeRecord();
+    void toggleCompleted();
+
+    bool recordDialog(const QString& caption, QString& title, QString& text);
+    void refreshList(int row);
+    void showRecord(int row);
 };

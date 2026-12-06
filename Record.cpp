@@ -23,3 +23,8 @@ const string& Record::getText() const {
 int Record::getLiveCount() {
     return totalRecords_;
 }
+
+void Record::setContent(const string& title, const string& text) {
+    title_ = title;
+    text_ = text;
+}

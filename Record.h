@@ -18,6 +18,8 @@ public:
     const string& getTitle() const;
     const string& getText() const;
 
+    void setContent(const string& title, const string& text);
+
     virtual string display() const = 0;
     virtual string getType() const = 0;
 

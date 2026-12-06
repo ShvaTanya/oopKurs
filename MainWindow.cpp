@@ -2,6 +2,7 @@
 #include "Note.h"
 #include "Task.h"
 
+#include <QCheckBox>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFormLayout>
@@ -23,20 +24,31 @@ MainWindow::MainWindow() {
 
     QPushButton* addTaskButton = new QPushButton(tr("+ Задача"), central);
     QPushButton* addNoteButton = new QPushButton(tr("+ Заметка"), central);
+    editButton_ = new QPushButton(tr("Изменить"), central);
+    removeButton_ = new QPushButton(tr("Удалить"), central);
 
     QHBoxLayout* buttons = new QHBoxLayout;
     buttons->addWidget(addTaskButton);
     buttons->addWidget(addNoteButton);
     buttons->addStretch();
+    buttons->addWidget(editButton_);
+    buttons->addWidget(removeButton_);
 
     list_ = new QListWidget(central);
+
     textViewer_ = new QPlainTextEdit(central);
     textViewer_->setReadOnly(true);
     textViewer_->setPlaceholderText(tr("Выбери запись, чтобы увидеть её текст"));
 
+    completed_ = new QCheckBox(tr("Задача выполнена"), central);
+
+    QVBoxLayout* details = new QVBoxLayout;
+    details->addWidget(textViewer_, 1);
+    details->addWidget(completed_);
+
     QHBoxLayout* body = new QHBoxLayout;
-    body->addWidget(list_);
-    body->addWidget(textViewer_);
+    body->addWidget(list_, 2);
+    body->addLayout(details, 3);
 
     QVBoxLayout* layout = new QVBoxLayout(central);
     layout->addLayout(buttons);
@@ -44,7 +56,12 @@ MainWindow::MainWindow() {
 
     connect(addTaskButton, &QPushButton::clicked, this, &MainWindow::addTask);
     connect(addNoteButton, &QPushButton::clicked, this, &MainWindow::addNote);
-    connect(list_, &QListWidget::currentRowChanged, this, &MainWindow::showText);
+    connect(editButton_, &QPushButton::clicked, this, &MainWindow::editRecord);
+    connect(removeButton_, &QPushButton::clicked, this, &MainWindow::removeRecord);
+    connect(completed_, &QCheckBox::clicked, this, &MainWindow::toggleCompleted);
+    connect(list_, &QListWidget::currentRowChanged, this, &MainWindow::showRecord);
+
+    showRecord(list_->currentRow());
 }
 
 void MainWindow::addTask() {
@@ -55,22 +72,16 @@ void MainWindow::addNote() {
     addRecord(false);
 }
 
-void MainWindow::addRecord(bool isTask) {
+bool MainWindow::recordDialog(const QString& caption, QString& title, QString& text) {
     QDialog dialog(this);
-
-    if (isTask) {
-        dialog.setWindowTitle(tr("Новая задача"));
-    } else {
-        dialog.setWindowTitle(tr("Новая заметка"));
-    }
-
+    dialog.setWindowTitle(caption);
     dialog.resize(440, 290);
 
-    QLineEdit* titleInput = new QLineEdit(&dialog);
-    QPlainTextEdit* textInput = new QPlainTextEdit(&dialog);
+    QLineEdit* titleInput = new QLineEdit(title, &dialog);
+    QPlainTextEdit* textInput = new QPlainTextEdit(text, &dialog);
 
     QDialogButtonBox* buttons = new QDialogButtonBox(&dialog);
-    buttons->addButton(tr("Добавить"), QDialogButtonBox::AcceptRole);
+    buttons->addButton(tr("Сохранить"), QDialogButtonBox::AcceptRole);
     buttons->addButton(tr("Отмена"), QDialogButtonBox::RejectRole);
 
     QFormLayout* form = new QFormLayout(&dialog);
@@ -81,26 +92,41 @@ void MainWindow::addRecord(bool isTask) {
     connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
 
-    QString title;
-
     while (true) {
         titleInput->setFocus();
 
         if (dialog.exec() != QDialog::Accepted) {
-            return;
+            return false;
         }
 
-        title = titleInput->text().trimmed();
+        QString newTitle = titleInput->text().trimmed();
 
-        if (!title.isEmpty()) {
-            break;
+        if (!newTitle.isEmpty()) {
+            title = newTitle;
+            text = textInput->toPlainText();
+            return true;
         }
 
         QMessageBox::warning(this, tr("Пустой заголовок"), tr("Введи заголовок записи."));
     }
+}
+
+void MainWindow::addRecord(bool isTask) {
+    QString caption = tr("Новая заметка");
+
+    if (isTask) {
+        caption = tr("Новая задача");
+    }
+
+    QString title;
+    QString text;
+
+    if (!recordDialog(caption, title, text)) {
+        return;
+    }
 
     const string recordTitle = title.toStdString();
-    const string recordText = textInput->toPlainText().toStdString();
+    const string recordText = text.toStdString();
 
     if (isTask) {
         ownedRecords_.push_back(make_unique<Task>(recordTitle, recordText));
@@ -109,24 +135,92 @@ void MainWindow::addRecord(bool isTask) {
     }
 
     organizer_.addRecord(ownedRecords_.back().get());
-    refreshList();
-    list_->setCurrentRow(list_->count() - 1);
+    refreshList(organizer_.getRecordCount() - 1);
 }
 
-void MainWindow::refreshList() {
+void MainWindow::editRecord() {
+    int row = list_->currentRow();
+
+    if (row < 0) {
+        return;
+    }
+
+    Record* record = organizer_.getRecords()[row];
+    QString title = QString::fromStdString(record->getTitle());
+    QString text = QString::fromStdString(record->getText());
+
+    if (recordDialog(tr("Изменить запись"), title, text)) {
+        record->setContent(title.toStdString(), text.toStdString());
+        refreshList(row);
+    }
+}
+
+void MainWindow::removeRecord() {
+    int row = list_->currentRow();
+
+    if (row < 0) {
+        return;
+    }
+
+    QMessageBox::StandardButton answer = QMessageBox::question(
+        this, tr("Удаление"), tr("Удалить выбранную запись?")
+    );
+
+    if (answer != QMessageBox::Yes) {
+        return;
+    }
+
+    organizer_.removeRecord(row);
+    ownedRecords_.erase(ownedRecords_.begin() + row);
+    refreshList(row);
+}
+
+void MainWindow::toggleCompleted() {
+    int row = list_->currentRow();
+
+    if (row < 0) {
+        return;
+    }
+
+    organizer_.toggleTaskCompleted(row);
+    refreshList(row);
+}
+
+void MainWindow::refreshList(int row) {
     list_->clear();
 
     for (const Record* record : organizer_.getRecords()) {
         list_->addItem(QString::fromStdString(record->display()));
     }
+
+    if (row >= list_->count()) {
+        row = list_->count() - 1;
+    }
+
+    list_->setCurrentRow(row);
 }
 
-void MainWindow::showText(int row) {
+void MainWindow::showRecord(int row) {
     if (row < 0 || row >= organizer_.getRecordCount()) {
         textViewer_->clear();
+        completed_->hide();
+        editButton_->setEnabled(false);
+        removeButton_->setEnabled(false);
         return;
     }
 
+    editButton_->setEnabled(true);
+    removeButton_->setEnabled(true);
+
     const Record* record = organizer_.getRecords()[row];
     textViewer_->setPlainText(QString::fromStdString(record->getText()));
+
+    const Task* task = dynamic_cast<const Task*>(record);
+
+    if (task != nullptr) {
+        completed_->setChecked(task->isCompleted());
+        completed_->show();
+    } else {
+        completed_->hide();
+    }
 }

@@ -20,6 +20,9 @@ target_link_libraries(organizer_demo PRIVATE organizer_core)
 
 find_package(Qt6 REQUIRED COMPONENTS Widgets)
 
-qt_add_executable(oopKurs ui_main.cpp)
+qt_add_executable(oopKurs
+        ui_main.cpp
+        MainWindow.cpp
+)
 set_target_properties(oopKurs PROPERTIES WIN32_EXECUTABLE ON)
 target_link_libraries(oopKurs PRIVATE organizer_core Qt6::Widgets)

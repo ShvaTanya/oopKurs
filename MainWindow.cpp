@@ -3,8 +3,6 @@
 #include "Task.h"
 #include "RecordFile.h"
 
-#include <QDir>
-#include <QStandardPaths>
 #include <QCheckBox>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -18,8 +16,8 @@
 #include <QVBoxLayout>
 #include <QWidget>
 
-
-MainWindow::MainWindow() {
+MainWindow::MainWindow(const QString& filePath)
+    : filePath_(filePath) {
     setWindowTitle(tr("Менеджер задач и заметок"));
     resize(760, 460);
 
@@ -234,21 +232,27 @@ void MainWindow::showRecord(int row) {
 }
 
 void MainWindow::saveRecords() {
-    QString folder = QStandardPaths::writableLocation(
-        QStandardPaths::AppLocalDataLocation
-    );
-
-    if (folder.isEmpty() || !QDir().mkpath(folder)) {
-        QMessageBox::warning(
-            this, tr("Ошибка сохранения"), tr("Не удалось создать папку для записей.")
-        );
-        return;
-    }
-
-    QString path = QDir(folder).filePath(QStringLiteral("records-preview.json"));
     QString error;
 
-    if (!writeRecords(path, organizer_, error)) {
+    if (!writeRecords(filePath_, organizer_, error)) {
         QMessageBox::warning(this, tr("Ошибка сохранения"), error);
     }
+}
+
+bool MainWindow::loadRecords() {
+    QString error;
+
+    if (!readRecords(filePath_, ownedRecords_, error)) {
+        QMessageBox::critical(
+            this, tr("Ошибка загрузки"), filePath_ + "\n" + error
+        );
+        return false;
+    }
+
+    for (const unique_ptr<Record>& record : ownedRecords_) {
+        organizer_.addRecord(record.get());
+    }
+
+    refreshList(0);
+    return true;
 }

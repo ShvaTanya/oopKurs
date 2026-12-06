@@ -15,11 +15,13 @@ class QPushButton;
 
 class MainWindow : public QMainWindow {
 public:
-    MainWindow();
+    explicit MainWindow(const QString& filePath);
+    bool loadRecords();
 
 private:
     vector<unique_ptr<Record>> ownedRecords_;
     Organizer organizer_;
+    QString filePath_;
 
     QListWidget* list_;
     QPlainTextEdit* textViewer_;

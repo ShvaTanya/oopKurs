@@ -1,29 +1,30 @@
 #include "Record.h"
 
-// Инициализация статического поля
 int Record::totalRecords_ = 0;
 
-// Конструктор 1: только заголовок
-Record::Record(const std::string& title)
+Record::Record(const string& title)
     : title_(title), text_() {
     ++totalRecords_;
 }
 
-// Конструктор 2: заголовок + текст
-Record::Record(const std::string& title, const std::string& text)
+Record::Record(const string& title, const string& text)
     : title_(title), text_(text) {
     ++totalRecords_;
 }
 
-// Геттеры
-const std::string& Record::getTitle() const {
+const string& Record::getTitle() const {
     return title_;
 }
 
-const std::string& Record::getText() const {
+const string& Record::getText() const {
     return text_;
 }
 
 int Record::getLiveCount() {
     return totalRecords_;
+}
+
+void Record::setContent(const string& title, const string& text) {
+    title_ = title;
+    text_ = text;
 }

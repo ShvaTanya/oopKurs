@@ -5,8 +5,10 @@
 #include "Note.h"
 #include "Organizer.h"
 
+using namespace std;
+
 int main() {
-    std::cout << "=== ЗАПУСК МЕНЕДЖЕРА ЗАДАЧ ===\n\n";
+    cout << "=== ЗАПУСК МЕНЕДЖЕРА ЗАДАЧ ===\n\n";
 
     Organizer organizer;
 
@@ -20,23 +22,22 @@ int main() {
     organizer.addRecord(&note1);
     organizer.addRecord(&note2);
 
-    std::cout << "--- Пользователь отмечает первую задачу как выполненную ---\n";
+    cout << "--- Пользователь отмечает первую задачу как выполненную ---\n";
     organizer.toggleTaskCompleted(0);
 
-    std::cout << "--- Пользователь удаляет заметку с паролем ---\n";
+    cout << "--- Пользователь удаляет заметку с паролем ---\n";
     organizer.removeRecord(3);
-    
-    std::cout << "\n=== ТЕКУЩИЙ СПИСОК ЗАПИСЕЙ ===\n";
+
+    cout << "\n=== ТЕКУЩИЙ СПИСОК ЗАПИСЕЙ ===\n";
     organizer.displayAll();
 
-    // Демонстрация статических элементов
-    std::cout << "\n=== СТАТИСТИКА ===\n";
-    std::cout << "Всего записей создано за время работы программы: " 
-              << Record::getLiveCount() << "\n";
-    std::cout << "Записей сейчас в списке: " 
-              << organizer.getRecordCount() << "\n";
+    cout << "\n=== СТАТИСТИКА ===\n";
+    cout << "Всего записей создано за время работы программы: "
+         << Record::getLiveCount() << "\n";
+    cout << "Записей сейчас в списке: "
+         << organizer.getRecordCount() << "\n";
 
-    std::cout << "\n=== ЗАВЕРШЕНИЕ РАБОТЫ ===\n";
-    
+    cout << "\n=== ЗАВЕРШЕНИЕ РАБОТЫ ===\n";
+
     return 0;
 }

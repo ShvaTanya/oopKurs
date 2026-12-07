@@ -2,30 +2,29 @@
 
 #include <string>
 
+using namespace std;
+
 class Record {
 protected:
-    std::string title_;
-    std::string text_;
+    string title_;
+    string text_;
 
 public:
-    // Перегрузка конструкторов
-    Record(const std::string& title);
-    Record(const std::string& title, const std::string& text);
+    Record(const string& title);
+    Record(const string& title, const string& text);
 
-    // Виртуальный деструктор
     virtual ~Record() = default;
 
-    // Геттеры
-    const std::string& getTitle() const;
-    const std::string& getText() const;
+    const string& getTitle() const;
+    const string& getText() const;
 
-    // Чисто виртуальные методы (полиморфизм)
-    virtual std::string display() const = 0;
-    virtual std::string getType() const = 0;
+    void setContent(const string& title, const string& text);
 
-    // Статический метод (дополнительная технология ООП)
+    virtual string display() const = 0;
+    virtual string getType() const = 0;
+
     static int getLiveCount();
 
 private:
-    static int totalRecords_;  
+    static int totalRecords_;
 };

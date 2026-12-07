@@ -1,15 +1,15 @@
 #include "Note.h"
 
-Note::Note(const std::string& title)
+Note::Note(const string& title)
     : Record(title) {}
 
-Note::Note(const std::string& title, const std::string& text)
+Note::Note(const string& title, const string& text)
     : Record(title, text) {}
 
-std::string Note::getType() const {
+string Note::getType() const {
     return "Note";
 }
 
-std::string Note::display() const {
+string Note::display() const {
     return "Note: " + title_;
 }

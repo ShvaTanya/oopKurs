@@ -1,7 +1,9 @@
 #include "Organizer.h"
-#include "Task.h"   
+#include "Task.h"
 #include "Note.h"
 #include <iostream>
+
+using namespace std;
 
 void Organizer::addRecord(Record* record) {
     if (record != nullptr) {
@@ -25,7 +27,7 @@ void Organizer::toggleTaskCompleted(int index) {
     }
 }
 
-const std::vector<Record*>& Organizer::getRecords() const {
+const vector<Record*>& Organizer::getRecords() const {
     return records_;
 }
 
@@ -34,9 +36,9 @@ int Organizer::getRecordCount() const {
 }
 
 void Organizer::displayAll() const {
-    std::cout << " Все записи:\n";
+    cout << " Все записи:\n";
     for (Record* rec : records_) {
-        std::cout << "[" << rec->getType() << "] " << rec->display() << "\n";
+        cout << "[" << rec->getType() << "] " << rec->display() << "\n";
     }
-    std::cout << "Всего записей: " << getRecordCount() << "\n";
+    cout << "Всего записей: " << getRecordCount() << "\n";
 }

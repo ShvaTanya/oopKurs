@@ -1,14 +1,15 @@
 #pragma once
+
+#include <string>
 #include "Record.h"
+
+using namespace std;
 
 class Note : public Record {
 public:
-    // Конструкторы (заметке не нужна галочка)
-    Note(const std::string& title);
-    Note(const std::string& title, const std::string& text);
-    Note(const std::string& title, const std::string& text = ""); //конструктор по умолчанию, чтобы не писать текст после заголовка, если не надо
+    Note(const string& title);
+    Note(const string& title, const string& text);
 
-    // Переопределение виртуальных методов
-    std::string display() const override;
-    std::string getType() const override;
+    string display() const override;
+    string getType() const override;
 };
